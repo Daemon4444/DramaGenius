@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { workspaceApi } from '../services/api'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
-const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA === 'true'
-const DEMO_LANDING = { 'proj-fuhua': 'demo' }
+const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA !== 'false'
+const DEMO_LANDING = { 'proj-fuhua': 'overview' }
 
 // 浮华陷阱 Demo 项目（始终注入到项目列表）
 const FUHUA_PROJECT = {
@@ -54,11 +54,11 @@ const STATUS_MAP = {
 }
 
 const STAGE_ICONS = [
-  { key: 'prophet',  icon: '🔍', label: '选题' },
-  { key: 'soul',     icon: '👤', label: '角色' },
-  { key: 'arbiter',  icon: '🎭', label: '剧情' },
-  { key: 'script',   icon: '📝', label: '剧本' },
-  { key: 'producer', icon: '🎬', label: '制片' },
+  { key: 'prophet', icon: '01', label: '选题' },
+  { key: 'soul', icon: '02', label: '角色' },
+  { key: 'arbiter', icon: '03', label: '剧情' },
+  { key: 'script', icon: '04', label: '剧本' },
+  { key: 'producer', icon: '05', label: '制片' },
 ]
 
 const STATUS_TABS = [
@@ -449,7 +449,7 @@ export default function ProjectsPage() {
       return (
         <div
           key={proj.id}
-          className="group flex items-center gap-5 px-5 py-4 rounded-2xl bg-white/[0.035] border border-white/[0.07] hover:border-cyan-300/20 hover:bg-white/[0.055] transition-all cursor-pointer animate-fade-up shadow-lg shadow-black/5"
+          className="group flex items-center gap-5 px-5 py-4 rounded-2xl bg-[#111216] border border-white/[0.08] hover:border-white/[0.16] hover:bg-[#15171D] transition-colors cursor-pointer animate-fade-up"
           onClick={() => openProject(proj)}
         >
           {/* Left: title + concept */}
@@ -508,7 +508,7 @@ export default function ProjectsPage() {
       <div
         key={proj.id}
         onClick={() => openProject(proj)}
-        className="group p-5 rounded-2xl bg-white/[0.035] border border-white/[0.07] hover:border-cyan-300/20 hover:bg-white/[0.055] transition-all cursor-pointer animate-fade-up shadow-lg shadow-black/5"
+        className="group p-5 rounded-2xl bg-[#111216] border border-white/[0.08] hover:border-white/[0.16] hover:bg-[#15171D] transition-colors cursor-pointer animate-fade-up"
       >
         {/* Header: title + status + delete */}
         <div className="flex items-start justify-between mb-3">
@@ -557,9 +557,9 @@ export default function ProjectsPage() {
 
         {/* Progress bar */}
         <div className="mb-4">
-          <div className="h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
+          <div className="h-1 rounded-full bg-white/[0.06] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-300 via-amber-300 to-rose-300 transition-all duration-500"
+              className="h-full rounded-full bg-prophet transition-all duration-500"
               style={{ width: `${proj.progress}%` }}
             />
           </div>
@@ -599,55 +599,54 @@ export default function ProjectsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#10131a] text-slate-100">
+    <div className="min-h-screen bg-[#09090B] text-zinc-100">
       {/* ─── Header ─── */}
-      <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-5 sm:px-8 border-b border-white/[0.07] bg-[#11141d]/92 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-5 sm:px-8 border-b border-white/[0.08] bg-[#09090B]/92 backdrop-blur-xl">
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="flex items-center gap-3 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50"
+          className="flex items-center gap-3 text-left rounded-xl focus:outline-none"
           aria-label="返回首页"
           title="返回首页"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-300/20 via-amber-300/15 to-rose-300/10 border border-white/[0.1] flex items-center justify-center shadow-lg shadow-cyan-500/5">
-            <span className="font-display font-bold text-base text-cyan-100/75">D</span>
+          <div className="w-8 h-8 rounded-lg bg-[#141519] border border-white/[0.12] flex items-center justify-center">
+            <span className="font-display font-semibold text-sm text-zinc-100">D</span>
           </div>
           <div>
-            <h1 className="text-base font-display font-bold text-white/80">DramaGenius Studio</h1>
-            <p className="text-[10px] text-white/25 font-mono">个人创作工作台</p>
+            <h1 className="text-sm sm:text-base font-semibold text-zinc-100">DramaGenius Studio</h1>
+            <p className="text-[10px] text-zinc-500 font-mono">个人创作工作台</p>
           </div>
         </button>
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate('/')}
-            className="text-[11px] text-white/30 hover:text-white/60 transition-colors"
+            className="text-xs text-zinc-400 hover:text-zinc-100 transition-colors"
           >
             返回首页
           </button>
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-soul/30 to-prophet/30 flex items-center justify-center text-[11px] text-white/60 border border-white/[0.08]">
+          <div className="w-8 h-8 rounded-lg bg-[#17181E] flex items-center justify-center text-xs font-mono text-zinc-300 border border-white/[0.1]">
             U
           </div>
         </div>
       </header>
 
       <main className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_18%_12%,rgba(34,211,238,0.12),transparent_34%),radial-gradient(circle_at_88%_8%,rgba(251,191,36,0.1),transparent_28%)]" />
         <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-8 lg:py-10">
           {/* ─── Dashboard hero ─── */}
           <section className="mb-7 grid grid-cols-1 xl:grid-cols-[1.35fr_0.65fr] gap-5">
-            <div className="min-h-[220px] rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 lg:p-7 shadow-2xl shadow-black/15">
+            <div className="min-h-[210px] rounded-2xl border border-white/[0.08] bg-[#111216] p-6 lg:p-7">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
                 <div>
-                  <p className="text-[11px] text-cyan-200/55 font-mono tracking-[0.18em] uppercase">Personal Studio</p>
-                  <h2 className="mt-2 text-2xl lg:text-3xl font-display font-bold text-white/90">我的创作台</h2>
-                  <p className="mt-2 max-w-xl text-sm text-white/38 leading-6">
-                    按真实创作顺序继续：选题、角色、剧情、剧本、制片。项目卡片会直接进入下一项待完成工作。
+                  <p className="text-[11px] text-prophet font-mono tracking-[0.14em] uppercase">Personal Studio</p>
+                  <h2 className="mt-2 text-2xl lg:text-3xl font-semibold tracking-tight text-zinc-50">我的创作台</h2>
+                  <p className="mt-2 max-w-xl text-sm text-zinc-400 leading-6">
+                    按真实创作顺序推进：选题、角色、剧情、剧本、制片，点击卡片直达下一步。
                   </p>
                 </div>
                 <button
                   onClick={() => setShowCreate(true)}
                   disabled={loading}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-300 to-amber-300 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/10 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-950 hover:bg-white transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -656,55 +655,55 @@ export default function ProjectsPage() {
                 </button>
               </div>
 
-              <div className="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {[
                   ['项目', loading ? '-' : projects.length, '全部创作'],
                   ['进行中', loading ? '-' : studioStats.activeCount, '待推进'],
                   ['剧集', loading ? '-' : studioStats.totalEpisodes, '已规划'],
                   ['平均进度', loading ? '-' : `${studioStats.avgProgress}%`, '工作流'],
                 ].map(([label, value, hint]) => (
-                  <div key={label} className="rounded-xl border border-white/[0.06] bg-black/15 px-4 py-3">
-                    <div className="text-[10px] text-white/28">{label}</div>
-                    <div className="mt-1 text-xl font-mono font-semibold text-white/82">{value}</div>
-                    <div className="mt-1 text-[10px] text-white/22">{hint}</div>
+                  <div key={label} className="rounded-xl border border-white/[0.06] bg-[#09090B] px-4 py-3">
+                    <div className="text-[11px] text-zinc-500">{label}</div>
+                    <div className="mt-1 text-xl font-mono font-semibold tabular-nums text-zinc-100">{value}</div>
+                    <div className="mt-0.5 text-[11px] text-zinc-500">{hint}</div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 shadow-2xl shadow-black/10">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#111216] p-5">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[11px] font-mono text-white/35 uppercase tracking-[0.16em]">继续工作</span>
-                {continueProject && <span className="text-[10px] text-white/24">{getRelativeTime(continueProject.updatedAt)}</span>}
+                <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-[0.14em]">继续工作</span>
+                {continueProject && <span className="text-[11px] text-zinc-500">{getRelativeTime(continueProject.updatedAt)}</span>}
               </div>
               {continueProject ? (
                 <button
                   type="button"
                   onClick={() => openProject(continueProject)}
-                  className="w-full text-left rounded-xl border border-cyan-300/15 bg-cyan-300/[0.055] p-4 transition-all hover:border-cyan-300/30 hover:bg-cyan-300/[0.08]"
+                  className="w-full text-left rounded-xl border border-white/[0.08] bg-[#09090B] p-4 transition-colors hover:border-prophet/40"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h3 className="truncate text-base font-display font-bold text-white/86">{continueProject.title}</h3>
-                      <p className="mt-1 line-clamp-2 text-xs text-white/35">{continueProject.concept}</p>
+                      <h3 className="truncate text-base font-semibold text-zinc-100">{continueProject.title}</h3>
+                      <p className="mt-1 line-clamp-2 text-xs text-zinc-400">{continueProject.concept}</p>
                     </div>
-                    <span className="rounded-full bg-amber-300/12 px-2 py-1 text-[10px] text-amber-200/80">
+                    <span className="rounded-md bg-prophet/15 px-2 py-0.5 text-[11px] text-prophet flex-shrink-0">
                       {nextStepLabel(continueProject)}
                     </span>
                   </div>
-                  <div className="mt-4 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                  <div className="mt-4 h-1 rounded-full bg-white/[0.07] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-300 via-amber-300 to-rose-300"
+                      className="h-full rounded-full bg-prophet"
                       style={{ width: `${continueProject.progress}%` }}
                     />
                   </div>
                   <div className="mt-4 flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-white/32">{continueProject.progress}% 完成</span>
-                    <span className="text-xs font-medium text-cyan-100/75">进入 {nextStepLabel(continueProject)} →</span>
+                    <span className="text-[11px] font-mono tabular-nums text-zinc-400">{continueProject.progress}% 完成</span>
+                    <span className="text-xs font-medium text-zinc-200">进入 {nextStepLabel(continueProject)} →</span>
                   </div>
                 </button>
               ) : (
-                <div className="rounded-xl border border-dashed border-white/[0.08] p-5 text-sm text-white/30">
+                <div className="rounded-xl border border-dashed border-white/[0.1] p-5 text-sm text-zinc-500">
                   还没有项目，创建一个新项目开始。
                 </div>
               )}
@@ -786,7 +785,7 @@ export default function ProjectsPage() {
                     style={{ backgroundImage: 'none' }}
                   >
                     {SORT_OPTIONS.map(opt => (
-                      <option key={opt.key} value={opt.key} className="bg-[#1a1a2e] text-white/80">
+                      <option key={opt.key} value={opt.key} className="bg-[#111216] text-zinc-100">
                         {opt.label}
                       </option>
                     ))}
@@ -966,7 +965,7 @@ export default function ProjectsPage() {
               <button
                 onClick={handleCreate}
                 disabled={!newTitle.trim() || creating}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-prophet to-soul text-white text-sm font-medium disabled:opacity-30 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2"
+                className="px-5 py-2.5 rounded-lg bg-zinc-100 text-zinc-950 text-sm font-medium disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white transition-colors flex items-center gap-2"
               >
                 {creating && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
                 {creating ? '创建中...' : '开始创作'}

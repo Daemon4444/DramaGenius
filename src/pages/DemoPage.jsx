@@ -127,7 +127,7 @@ export default function DemoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#131320] flex flex-col" style={{ fontFamily: 'system-ui, sans-serif' }}>
+    <div className="min-h-screen bg-[#09090B] flex flex-col">
 
       {/* ── 顶栏 ── */}
       <header className="flex-shrink-0 flex items-center justify-between px-6 py-4 border-b border-white/[0.05]"

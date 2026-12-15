@@ -5,7 +5,7 @@ import ImmersiveBranch from '../components/ImmersiveBranch'
 import StepNav from './StepNav'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
-const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA === 'true'
+const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA !== 'false'
 
 const CHOICE_COLORS = { A: '#22d3ee', B: '#f59e0b', C: '#fb7185', D: '#a78bfa' }
 const choiceColor = (id) => CHOICE_COLORS[id] || '#94a3b8'

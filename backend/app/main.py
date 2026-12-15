@@ -154,8 +154,15 @@ if os.path.isdir(DIST_DIR):
     @app.middleware("http")
     async def cache_static_assets(request: Request, call_next):
         response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), geolocation=()")
         if request.url.path.startswith("/assets/"):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif not request.url.path.startswith("/api/"):
+            content_type = response.headers.get("content-type", "")
+            if "text/html" in content_type:
+                response.headers["Cache-Control"] = "no-cache"
         return response
 
     app.mount("/assets", StaticFiles(directory=_assets_dir), name="frontend_assets")
@@ -200,6 +207,7 @@ if os.path.isdir(DIST_DIR):
 
     # SPA fallback: 所有非 /api 和非静态资源的请求返回 index.html
     @app.get("/{full_path:path}")
+    @app.head("/{full_path:path}")
     async def serve_spa(full_path: str):
         # 如果请求的是具体的静态文件且存在，直接返回
         file_path = os.path.join(DIST_DIR, full_path)

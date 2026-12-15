@@ -4,7 +4,7 @@ import { streamRequest, continueScriptStream } from '../services/api'
 import StepNav from './StepNav'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
-const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA === 'true'
+const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA !== 'false'
 
 // ── Demo data ──────────────────────────────────────────────
 const DEMO_SCRIPTS = {

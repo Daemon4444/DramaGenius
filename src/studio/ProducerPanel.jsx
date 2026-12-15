@@ -6,7 +6,7 @@ import StepNav from './StepNav'
 /* ─── Constants ─────────────────────────────────────────────────────── */
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
-const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA === 'true'
+const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA !== 'false'
 
 const MODELS = [
   { id: 'happyhorse-1.0-r2v', label: 'happyhorse-1.0-r2v', desc: '角色参考图 · 形象一致', badge: '人' },

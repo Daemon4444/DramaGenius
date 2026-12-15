@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import StepNav from './StepNav'
 import { workspaceApi } from '../services/api'
 
-const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA === 'true'
+const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
+const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA !== 'false'
 
 // ── Mock project data keyed by projectId ──
 const PROJECT_DATA = {
@@ -257,6 +258,7 @@ export default function OverviewPanel() {
 
   useEffect(() => {
     let alive = true
+    if (!USE_REAL_API) return
     workspaceApi.getProject(projectId)
       .then(data => {
         if (!alive) return
@@ -326,10 +328,7 @@ export default function OverviewPanel() {
     <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-8">
 
       {/* ═══════ Section 1: Project Info Card ═══════ */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-surface-100/60">
-        {/* Decorative gradient blobs */}
-        <div className="absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br from-amber-500/8 via-violet-500/6 to-transparent rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-gradient-to-tr from-rose-500/6 via-transparent to-transparent rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111216]">
 
         <div className="relative p-6 lg:p-8">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
