@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #09090b;
-  --bg-surface: #111216;
-  --bg-elevated: #17181e;
+  --bg-canvas: #08090c;
+  --bg-surface: #101116;
+  --bg-elevated: #161820;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --text-primary: #f4f4f5;
@@ -40,77 +40,171 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Tabular numerals for data alignment */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Minimal Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* ── Minimal Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(229, 169, 60, 0.45);
 }
 
 ::selection {
-  background: rgba(229, 169, 60, 0.28);
+  background: rgba(229, 169, 60, 0.3);
   color: #fff;
 }
 
-/* ── Editorial Surfaces (clean 1px hairlines, zero neon glow) ── */
+/* ═══════════════════════════════════════
+   UNIFIED CINEMA STUDIO CARD SYSTEM
+   ═══════════════════════════════════════ */
 .studio-card,
 .glass-panel,
 .glass-fluid,
 .glass-fluid-static,
 .glass-premium {
-  background: #111216;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  position: relative;
+  background: linear-gradient(160deg, rgba(22, 24, 32, 0.84) 0%, rgba(12, 13, 18, 0.92) 100%);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 18px;
+  box-shadow:
+    0 20px 44px -26px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .studio-card:hover,
 .glass-fluid:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .studio-subcard {
-  background: #0d0e12;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(8, 9, 12, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.065);
   border-radius: 12px;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
-/* ── Restraint Tag / Kicker ── */
+/* Spotlight dynamic card */
+.cinema-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(22, 24, 32, 0.86) 0%, rgba(11, 12, 17, 0.94) 100%);
+  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 18px;
+  box-shadow:
+    0 24px 48px -28px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.3s ease,
+              box-shadow 0.35s ease;
+}
+
+.cinema-spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    var(--spot-color, rgba(229, 169, 60, 0.14)) 0%,
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cinema-spotlight-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--spot-edge, rgba(229, 169, 60, 0.45)), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cinema-spotlight-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 30px 60px -26px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+.cinema-spotlight-card:hover::before,
+.cinema-spotlight-card:hover::after {
+  opacity: 1;
+}
+
+/* Subtle metallic sheen button */
+.btn-cinema-primary {
+  position: relative;
+  overflow: hidden;
+  background: #f4f4f5;
+  color: #09090b;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.3s ease;
+}
+
+.btn-cinema-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.65) 50%, transparent 68%);
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-cinema-primary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -10px rgba(229, 169, 60, 0.35);
+}
+
+.btn-cinema-primary:hover::after {
+  transform: translateX(120%);
+}
+
+/* ── Restraint Tag ── */
 .soft-tag {
   font-family: 'JetBrains Mono', 'SF Mono', monospace;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 5px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(8px);
 }
 
-/* ── Short, crisp scroll reveals ── */
+/* ── Crisp Scroll Reveals ── */
 .reveal,
 .reveal-left,
 .reveal-right,
 .reveal-scale {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal.visible,
@@ -121,49 +215,105 @@ body {
   transform: translateY(0);
 }
 
-.reveal-delay-1 { transition-delay: 0.04s; }
-.reveal-delay-2 { transition-delay: 0.08s; }
-.reveal-delay-3 { transition-delay: 0.12s; }
-.reveal-delay-4 { transition-delay: 0.16s; }
-.reveal-delay-5 { transition-delay: 0.2s; }
+.reveal-delay-1 { transition-delay: 0.05s; }
+.reveal-delay-2 { transition-delay: 0.1s; }
+.reveal-delay-3 { transition-delay: 0.15s; }
+.reveal-delay-4 { transition-delay: 0.2s; }
+.reveal-delay-5 { transition-delay: 0.25s; }
 
-/* ── Instant fade-up for panels ── */
+/* ── Instant Animations ── */
 .animate-fade-up {
-  animation: fadeUpIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeUpIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes fadeUpIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Tab Active States ── */
-.tab-prophet-active {
-  color: #f4f4f5;
-  border-bottom-color: #e5a93c;
-  background: rgba(229, 169, 60, 0.06);
+/* ── Ion Reactor & Orbital Motion ── */
+@keyframes orbitalSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
-.tab-soul-active {
-  color: #f4f4f5;
-  border-bottom-color: #34d399;
-  background: rgba(52, 211, 153, 0.06);
+@keyframes orbitalSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
-.tab-arbiter-active {
-  color: #f4f4f5;
-  border-bottom-color: #f43f5e;
-  background: rgba(244, 63, 94, 0.06);
+@keyframes coreBreath {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+@keyframes exposureSweep {
+  0% { transform: translateX(-110%) skewX(-16deg); opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { transform: translateX(220%) skewX(-16deg); opacity: 0; }
+}
+@keyframes tickerLeft {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes tickerRight {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes waveBar {
+  from { height: 4px; }
+  to { height: 22px; }
+}
+@keyframes scanBeam {
+  0% { transform: translateY(-100%); opacity: 0; }
+  15% { opacity: 0.6; }
+  85% { opacity: 0.6; }
+  100% { transform: translateY(400%); opacity: 0; }
 }
 
-/* ── Focus & Inputs ── */
+.ion-orbit-slow {
+  animation: orbitalSpin 26s linear infinite;
+  transform-origin: center;
+}
+.ion-orbit-reverse {
+  animation: orbitalSpinReverse 19s linear infinite;
+  transform-origin: center;
+}
+.ion-orbit-fast {
+  animation: orbitalSpin 12s linear infinite;
+  transform-origin: center;
+}
+.ion-core-breath {
+  animation: coreBreath 3.2s ease-in-out infinite;
+  transform-origin: center;
+}
+.exposure-sweep {
+  animation: exposureSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ticker-track-left {
+  display: flex;
+  width: max-content;
+  animation: tickerLeft 42s linear infinite;
+  will-change: transform;
+}
+.ticker-track-right {
+  display: flex;
+  width: max-content;
+  animation: tickerRight 46s linear infinite;
+  will-change: transform;
+}
+.ticker-shell:hover .ticker-track-left,
+.ticker-shell:hover .ticker-track-right {
+  animation-play-state: paused;
+}
+
+/* ── Focus Ring ── */
 input:focus-visible,
 textarea:focus-visible,
 button:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(229, 169, 60, 0.45);
+  outline: 2px solid rgba(229, 169, 60, 0.5);
   outline-offset: 2px;
 }
 
-/* ── Chat Bubbles (legacy studio demo compat) ── */
+/* ── Chat & Typing Compatibility ── */
 .chat-bubble {
   max-width: 85%;
   padding: 12px 16px;
@@ -172,15 +322,13 @@ select:focus-visible {
   line-height: 1.55;
 }
 .chat-bubble-npc {
-  background: #17181e;
+  background: #161820;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .chat-bubble-user {
   background: rgba(52, 211, 153, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.24);
 }
-
-/* ── Typing Dots ── */
 .typing-indicator span {
   display: inline-block;
   width: 5px;
@@ -197,63 +345,57 @@ select:focus-visible {
   30% { opacity: 1; transform: scale(1); }
 }
 
-@keyframes waveBar {
-  from { height: 4px; }
-  to { height: 22px; }
-}
-
-/* ── Hover Lift (subtle) ── */
 .hover-lift {
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
 }
 .hover-lift:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
-/* Neutralize legacy decorative classes used inside untouched sub-panels */
-.organic-bg::before,
-.grain-overlay::after,
-.aurora-bg::after,
-.hero-glow,
-.blob-prophet,
-.blob-soul,
-.blob-arbiter {
-  display: none !important;
+/* Tab states */
+.tab-prophet-active {
+  color: #f4f4f5;
+  border-bottom-color: #e5a93c;
+  background: rgba(229, 169, 60, 0.07);
+}
+.tab-soul-active {
+  color: #f4f4f5;
+  border-bottom-color: #34d399;
+  background: rgba(52, 211, 153, 0.07);
+}
+.tab-arbiter-active {
+  color: #f4f4f5;
+  border-bottom-color: #f43f5e;
+  background: rgba(244, 63, 94, 0.07);
 }
 
+/* Keep legacy classes clean and cohesive */
 .text-gradient-gold,
 .text-gradient-violet,
 .text-gradient-pink,
 .text-gradient-rose,
 .text-gradient-blue,
 .text-gradient-multi {
-  background: none;
-  -webkit-text-fill-color: currentColor;
-  color: #f4f4f5;
-}
-
-.hover-glow-prophet:hover,
-.hover-glow-soul:hover,
-.hover-glow-arbiter:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, #ffffff 0%, #e4e4e7 65%, #e5a93c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* ── Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .reveal,
-  .reveal-left,
-  .reveal-right,
-  .reveal-scale {
+  html { scroll-behavior: auto; }
+  .reveal, .reveal-left, .reveal-right, .reveal-scale {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .ticker-track-left,
+  .ticker-track-right,
+  .ion-orbit-slow,
+  .ion-orbit-reverse,
+  .ion-orbit-fast,
+  .ion-core-breath {
+    animation: none !important;
   }
 }

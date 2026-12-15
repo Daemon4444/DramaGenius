@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMultiStageSSE, useTypewriter } from '../hooks/useSSE'
+import SpotlightCard from './SpotlightCard'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
 
@@ -185,8 +186,13 @@ export default function WorkspaceSection() {
   const totalWords = mockEpisodes.reduce((s, e) => s + e.words, 0) + aiTypedText.length
 
   return (
-    <section id="workspace" className="py-20 sm:py-24 bg-[#09090B]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <section id="workspace" className="relative py-20 sm:py-24 bg-[#08090C] overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 w-[720px] h-[320px] rounded-full opacity-35 blur-[120px]"
+        style={{ background: 'radial-gradient(circle, rgba(229,169,60,0.12) 0%, transparent 70%)' }}
+      />
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
           <div className="space-y-3 max-w-2xl">
@@ -216,7 +222,7 @@ export default function WorkspaceSection() {
 
         {/* Phase 1: Input */}
         {phase === 'input' && (
-          <div className="studio-card p-5 sm:p-7 space-y-5">
+          <SpotlightCard accent="amber" className="p-5 sm:p-7 space-y-5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-zinc-200">输入短剧核心创意</span>
               <span className="text-[11px] font-mono text-zinc-500">Prophet + Soul + Arbiter 协同</span>
@@ -233,7 +239,7 @@ export default function WorkspaceSection() {
               <button
                 type="button"
                 onClick={handleGenerate}
-                className="md:w-40 py-3 px-5 rounded-xl bg-zinc-100 text-zinc-950 text-sm font-semibold hover:bg-white transition-colors flex-shrink-0"
+                className="btn-cinema-primary md:w-44 py-3 px-5 rounded-xl text-sm font-semibold flex-shrink-0"
               >
                 生成完整方案
               </button>
@@ -252,12 +258,12 @@ export default function WorkspaceSection() {
                 </button>
               ))}
             </div>
-          </div>
+          </SpotlightCard>
         )}
 
         {/* Phase 2: Processing */}
         {phase === 'processing' && (
-          <div className="studio-card p-6 space-y-5 animate-fade-up">
+          <SpotlightCard accent="amber" className="p-6 space-y-5 animate-fade-up">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-zinc-100">正在协同推演短剧方案…</span>
               <span className="text-xs font-mono tabular-nums text-prophet">{processStep} / 4</span>
@@ -283,27 +289,29 @@ export default function WorkspaceSection() {
                 )
               })}
             </div>
-          </div>
+          </SpotlightCard>
         )}
 
         {/* Phase 3: Results */}
         {phase === 'results' && (
           <div className="space-y-4 animate-fade-up">
-            <div className="studio-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs sm:text-sm text-zinc-300 truncate">
-                <span className="text-zinc-500 mr-2">当前创意：</span>
-                {inputValue}
+            <SpotlightCard accent="amber" className="px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs sm:text-sm text-zinc-300 truncate">
+                  <span className="text-zinc-500 mr-2">当前创意：</span>
+                  {inputValue}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPhase('input')}
+                  className="text-xs text-zinc-400 hover:text-zinc-100"
+                >
+                  修改创意
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPhase('input')}
-                className="text-xs text-zinc-400 hover:text-zinc-100"
-              >
-                修改创意
-              </button>
-            </div>
+            </SpotlightCard>
 
-            <div className="studio-card overflow-hidden">
+            <SpotlightCard accent="amber">
               <div className="flex border-b border-white/[0.08] px-4">
                 {tabConfigs.map((tab) => (
                   <button
@@ -413,19 +421,19 @@ export default function WorkspaceSection() {
                       setActiveEp(2)
                       setAiTypedText('')
                     }}
-                    className="px-4 py-2 rounded-lg bg-zinc-100 text-zinc-950 text-xs font-semibold hover:bg-white"
+                    className="btn-cinema-primary px-4 py-2 rounded-lg text-xs font-semibold"
                   >
                     进入在线剧本续写 →
                   </button>
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
           </div>
         )}
 
         {/* Phase 4: Interactive Script Editor Preview */}
         {phase === 'editor' && (
-          <div className="studio-card overflow-hidden animate-fade-up">
+          <SpotlightCard accent="amber" className="animate-fade-up">
             <div className="px-5 py-3.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
@@ -528,7 +536,7 @@ export default function WorkspaceSection() {
                 </div>
               </div>
             </div>
-          </div>
+          </SpotlightCard>
         )}
       </div>
     </section>

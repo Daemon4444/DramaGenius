@@ -2,6 +2,7 @@ import React, { useEffect, Suspense, lazy } from 'react'
 import { Routes, Route, Link, Navigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import CinematicHero from './components/CinematicHero'
+import { StorySignalTicker, CinematicBridge } from './components/CinematicFlow'
 import ErrorBoundary from './components/ErrorBoundary'
 
 // ── 路由级懒加载 ──
@@ -26,8 +27,8 @@ const WorkspaceSection = lazy(() => import('./components/WorkspaceSection'))
 
 function PageLoader() {
   return (
-    <div className="min-h-screen bg-[#09090B] flex items-center justify-center">
-      <div className="w-6 h-6 border-2 border-white/10 border-t-zinc-200 rounded-full animate-spin" />
+    <div className="min-h-screen bg-[#08090C] flex items-center justify-center">
+      <div className="w-6 h-6 border-2 border-white/10 border-t-prophet rounded-full animate-spin" />
     </div>
   )
 }
@@ -73,10 +74,15 @@ function useRevealOnScroll() {
   }, [])
 }
 
-function SectionDivider() {
+function CinemaCutLine({ accent = '#E5A93C' }) {
   return (
-    <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-      <div className="h-px bg-white/[0.08]" />
+    <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-2">
+      <div className="relative h-px bg-gradient-to-r from-transparent via-white/[0.1] to-transparent">
+        <span
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full"
+          style={{ backgroundColor: accent, boxShadow: `0 0 12px ${accent}` }}
+        />
+      </div>
     </div>
   )
 }
@@ -85,29 +91,62 @@ function LandingPage() {
   useRevealOnScroll()
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100">
+    <div className="min-h-screen bg-[#08090C] text-zinc-100">
       <Navbar />
       <CinematicHero />
+      <StorySignalTicker />
 
       <main>
         <Suspense fallback={<SectionLoader />}>
           <ProphetSection />
         </Suspense>
-        <SectionDivider />
+
+        <CinematicBridge
+          sceneCode="BRIDGE 01"
+          kicker="SIGNAL TO CHARACTER"
+          title="从群体情绪，凝结为有呼吸的角色"
+          subtitle="当全网情绪因子汇入故事暗房，下一步是为冲突赋予独立人格、记忆锚点与极具辨识度的声纹。"
+          imageSrc="/assets/bridge-soul.jpg"
+          accent="#34D399"
+          ionAccent="sage"
+          metaLeft="CHARACTER & VOICE LAB"
+          metaRight="BIG FIVE · MEMORY · COSYVOICE"
+          align="left"
+          ctaLabel="进入角色生命引擎"
+          ctaHref="#soul"
+        />
+
         <Suspense fallback={<SectionLoader />}>
           <SoulSection />
         </Suspense>
-        <SectionDivider />
+
+        <CinematicBridge
+          sceneCode="BRIDGE 02"
+          kicker="VIEWER TO AUTHOR"
+          title="把命运分岔口，交还给入戏观众"
+          subtitle="放映厅的每一束光都通向不同结局。用三路冲突指标与实时剧情推演，让互动本身成为叙事高潮。"
+          imageSrc="/assets/bridge-arbiter.jpg"
+          accent="#F43F5E"
+          ionAccent="coral"
+          metaLeft="BRANCHING SCREENING SUITE"
+          metaRight="DRAMA · SATISFACTION · SUSPENSE"
+          align="right"
+          ctaLabel="体验剧情分支引擎"
+          ctaHref="#arbiter"
+        />
+
         <Suspense fallback={<SectionLoader />}>
           <ArbiterSection />
         </Suspense>
-        <SectionDivider />
+
+        <CinemaCutLine accent="#E5A93C" />
+
         <Suspense fallback={<SectionLoader />}>
           <WorkspaceSection />
         </Suspense>
       </main>
 
-      <footer className="border-t border-white/[0.08] bg-[#09090B]">
+      <footer className="border-t border-white/[0.08] bg-[#08090C]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-14">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 pb-10 border-b border-white/[0.06]">
             <div className="space-y-2">
@@ -137,7 +176,7 @@ function LandingPage() {
               <a href="#workspace" className="hover:text-zinc-100 transition-colors">
                 创意工作台
               </a>
-              <Link to="/studio/projects" className="text-zinc-200 hover:text-white font-medium transition-colors">
+              <Link to="/studio/projects" className="text-prophet hover:text-prophet-light font-medium transition-colors">
                 进入 Studio →
               </Link>
             </div>

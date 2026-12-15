@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { workspaceApi } from '../services/api'
+import SpotlightCard from '../components/SpotlightCard'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
 const ENABLE_DEMO_DATA = import.meta.env.VITE_ENABLE_DEMO_DATA !== 'false'
@@ -505,10 +506,12 @@ export default function ProjectsPage() {
 
     // ── Grid card ──
     return (
-      <div
+      <SpotlightCard
         key={proj.id}
+        accent={proj.status === 'completed' ? 'sage' : 'amber'}
+        lift
         onClick={() => openProject(proj)}
-        className="group p-5 rounded-2xl bg-[#111216] border border-white/[0.08] hover:border-white/[0.16] hover:bg-[#15171D] transition-colors cursor-pointer animate-fade-up"
+        className="group p-5 cursor-pointer animate-fade-up"
       >
         {/* Header: title + status + delete */}
         <div className="flex items-start justify-between mb-3">
@@ -588,18 +591,18 @@ export default function ProjectsPage() {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/[0.04]">
-          <span className="text-[10px] text-white/20 font-mono">{getRelativeTime(proj.updatedAt)}</span>
-          <span className="text-[10px] text-white/30 group-hover:text-white/50 transition-colors">
+        <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/[0.05]">
+          <span className="text-[10px] text-white/25 font-mono">{getRelativeTime(proj.updatedAt)}</span>
+          <span className="text-[11px] text-zinc-400 group-hover:text-prophet transition-colors">
             继续：{nextStepLabel(proj)} →
           </span>
         </div>
-      </div>
+      </SpotlightCard>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100">
+    <div className="min-h-screen bg-[#08090C] text-zinc-100">
       {/* ─── Header ─── */}
       <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-5 sm:px-8 border-b border-white/[0.08] bg-[#09090B]/92 backdrop-blur-xl">
         <button
@@ -634,7 +637,7 @@ export default function ProjectsPage() {
         <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-8 lg:py-10">
           {/* ─── Dashboard hero ─── */}
           <section className="mb-7 grid grid-cols-1 xl:grid-cols-[1.35fr_0.65fr] gap-5">
-            <div className="min-h-[210px] rounded-2xl border border-white/[0.08] bg-[#111216] p-6 lg:p-7">
+            <SpotlightCard accent="amber" className="min-h-[210px] p-6 lg:p-7">
               <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
                 <div>
                   <p className="text-[11px] text-prophet font-mono tracking-[0.14em] uppercase">Personal Studio</p>
@@ -669,9 +672,9 @@ export default function ProjectsPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-[#111216] p-5">
+            <SpotlightCard accent="amber" className="p-5">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-[11px] font-mono text-zinc-400 uppercase tracking-[0.14em]">继续工作</span>
                 {continueProject && <span className="text-[11px] text-zinc-500">{getRelativeTime(continueProject.updatedAt)}</span>}
@@ -707,7 +710,7 @@ export default function ProjectsPage() {
                   还没有项目，创建一个新项目开始。
                 </div>
               )}
-            </div>
+            </SpotlightCard>
           </section>
 
         {/* ─── Error banner ─── */}

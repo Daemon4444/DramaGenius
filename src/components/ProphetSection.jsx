@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import { motion } from 'framer-motion'
 import { prophetApi } from '../services/api'
+import SpotlightCard from './SpotlightCard'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
 
@@ -121,8 +123,6 @@ const keywordsData = {
     { text: '豪门暗战', trend: '+38.61%', mentions: '12.8K', mentionsRaw: 12800, sentiment: 68.17, sources: ['抖音', '微博'] },
     { text: '逆袭打脸', trend: '+29.44%', mentions: '11.3K', mentionsRaw: 11300, sentiment: 85.26, sources: ['快手'] },
     { text: '闪婚总裁', trend: '+17.28%', mentions: '9.7K', mentionsRaw: 9700, sentiment: 72.84, sources: ['小红书'] },
-    { text: '穿越古今', trend: '+14.63%', mentions: '8.9K', mentionsRaw: 8900, sentiment: 77.12, sources: ['B站'] },
-    { text: '校园暗恋', trend: '+9.82%', mentions: '6.1K', mentionsRaw: 6100, sentiment: 81.73, sources: ['小红书', '微博'] },
   ]).map((item, i) => ({ ...item, hot: i < 3 })),
   trend: computeKeywordScores([
     { text: '科技惊悚', trend: '+215.37%', mentions: '12.3K', mentionsRaw: 12300, sentiment: 78.42, sources: ['B站', '知乎'] },
@@ -131,8 +131,6 @@ const keywordsData = {
     { text: 'AI觉醒', trend: '+120.64%', mentions: '4.8K', mentionsRaw: 4800, sentiment: 81.35, sources: ['知乎'] },
     { text: '时间循环', trend: '+67.29%', mentions: '5.4K', mentionsRaw: 5400, sentiment: 73.18, sources: ['微博', '知乎'] },
     { text: '星际漂流', trend: '+45.82%', mentions: '3.9K', mentionsRaw: 3900, sentiment: 76.49, sources: ['B站'] },
-    { text: '基因改造', trend: '+34.16%', mentions: '3.1K', mentionsRaw: 3100, sentiment: 72.37, sources: ['知乎', '微博'] },
-    { text: '虚拟现实', trend: '+28.43%', mentions: '2.6K', mentionsRaw: 2600, sentiment: 78.94, sources: ['B站'] },
   ]).map((item, i) => ({ ...item, hot: i < 3 })),
   compete: computeKeywordScores([
     { text: '竞品A热门', trend: '领先', mentions: '62.1K', mentionsRaw: 62100, sentiment: 89.37, sources: ['全平台'] },
@@ -140,9 +138,7 @@ const keywordsData = {
     { text: '差异化定位', trend: '优势', mentions: '8.3K', mentionsRaw: 8300, sentiment: 82.41, sources: ['分析'] },
     { text: '口碑传播', trend: '+42.15%', mentions: '5.1K', mentionsRaw: 5100, sentiment: 90.67, sources: ['小红书'] },
     { text: '市场空白', trend: '机会', mentions: '—', mentionsRaw: 0, sentiment: 94.56, sources: ['分析'] },
-    { text: '价格敏感', trend: '风险', mentions: '6.7K', mentionsRaw: 6700, sentiment: 55.18, sources: ['微博'] },
     { text: '社交裂变', trend: '+25.67%', mentions: '2.1K', mentionsRaw: 2100, sentiment: 83.74, sources: ['微博', '小红书'] },
-    { text: '内容同质化', trend: '警告', mentions: '4.2K', mentionsRaw: 4200, sentiment: 45.29, sources: ['B站'] },
   ]).map((item, i) => ({ ...item, hot: i < 3 })),
 }
 
@@ -156,6 +152,8 @@ export default function ProphetSection() {
   const [count, setCount] = useState(847293)
   const [activeMode, setActiveMode] = useState('realtime')
   const [selectedKwIndex, setSelectedKwIndex] = useState(0)
+  const [hoveredPlatform, setHoveredPlatform] = useState(null)
+  const [hoveredKw, setHoveredKw] = useState(null)
   const [activePlatforms, setActivePlatforms] = useState(socialPlatforms.map((p) => p.active))
   const [analyzingKw, setAnalyzingKw] = useState(null)
   const [deepInsightNote, setDeepInsightNote] = useState(null)
@@ -180,9 +178,9 @@ export default function ProphetSection() {
           clearInterval(timer)
           return prev
         }
-        return prev + Math.floor(Math.random() * 60) + 25
+        return prev + Math.floor(Math.random() * 64) + 28
       })
-    }, 2000)
+    }, 1800)
     return () => clearInterval(timer)
   }, [])
 
@@ -241,13 +239,14 @@ export default function ProphetSection() {
           setSelectedKwIndex(0)
           setModeCache((prev) => ({ ...prev, [cacheKey]: { keywords: kws, sentiment, hotTopics, trends } }))
         } else {
-          await new Promise((r) => setTimeout(r, 700))
+          await new Promise((r) => setTimeout(r, 650))
           const mockKeywords = [
             { word: searchQuery.slice(0, 6) || '职场反击', volume: 18420, growth_pct: 64.5, sentiment_score: 84, platform_count: 3, trend: 'rising', sources: ['抖音', '微博', '小红书'] },
             { word: '复仇反转', volume: 14180, growth_pct: 86.4, sentiment_score: 88, platform_count: 2, trend: 'rising', sources: ['抖音', 'B站'] },
             { word: '隐藏身份', volume: 10537, growth_pct: 38.2, sentiment_score: 79, platform_count: 2, trend: 'stable', sources: ['微博', '知乎'] },
             { word: '双向救赎', volume: 8064, growth_pct: 22.1, sentiment_score: 74, platform_count: 2, trend: 'rising', sources: ['小红书', 'B站'] },
             { word: '爽感打脸', volume: 7512, growth_pct: 19.3, sentiment_score: 81, platform_count: 2, trend: 'rising', sources: ['抖音', '快手'] },
+            { word: '情感反转', volume: 6320, growth_pct: 15.8, sentiment_score: 77, platform_count: 2, trend: 'rising', sources: ['小红书', '知乎'] },
           ]
           setApiKeywords(mockKeywords)
           setApiSentiment(computeSentimentFromKeywords(mockKeywords))
@@ -286,7 +285,20 @@ export default function ProphetSection() {
     return keywordsData[activeMode] || keywordsData.realtime
   }, [apiKeywords, activeMode])
 
+  const displayKeywords = currentKeywords.slice(0, 6)
   const selectedKw = currentKeywords[selectedKwIndex] || currentKeywords[0]
+
+  const ionPaths = useMemo(() => {
+    const inputs = socialPlatforms.map((_, i) => {
+      const y = 52 + i * 63
+      return { d: `M 0 ${y} C 110 ${y}, 135 210, 210 210`, y }
+    })
+    const outputs = displayKeywords.map((_, i) => {
+      const y = 52 + i * 63
+      return { d: `M 390 210 C 465 210, 490 ${y}, 600 ${y}`, y }
+    })
+    return { inputs, outputs }
+  }, [displayKeywords.length])
 
   const togglePlatform = (index) => {
     setActivePlatforms((prev) => {
@@ -305,9 +317,9 @@ export default function ProphetSection() {
       if (USE_REAL_API) {
         await prophetApi.analyze(kw.text)
       } else {
-        await new Promise((r) => setTimeout(r, 600))
+        await new Promise((r) => setTimeout(r, 550))
       }
-      setDeepInsightNote(`「${kw.text}」综合热度 ${kw.score.toFixed(2)}，情绪正向率 ${kw.sentiment.toFixed(1)}%，建议作为前 3 集核心钩子切入。`)
+      setDeepInsightNote(`「${kw.text}」综合热度 ${kw.score.toFixed(2)}，情绪正向率 ${kw.sentiment.toFixed(1)}%，建议作为前 3 集核心情绪钩子切入。`)
     } catch (err) {
       console.error('深度分析失败:', err)
     } finally {
@@ -328,25 +340,31 @@ export default function ProphetSection() {
   const activePlatformCount = activePlatforms.filter(Boolean).length
 
   return (
-    <section id="prophet" className="py-20 sm:py-24 bg-[#09090B]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+    <section id="prophet" className="relative py-20 sm:py-24 bg-[#08090C] overflow-hidden">
+      {/* Restrained tungsten ambient backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full opacity-40 blur-[120px]"
+        style={{ background: 'radial-gradient(circle, rgba(229,169,60,0.12) 0%, transparent 70%)' }}
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-9">
           <div className="space-y-3 max-w-2xl">
-            <span className="soft-tag text-prophet border-prophet/25 bg-prophet/10 inline-flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-prophet" />
+            <span className="soft-tag text-prophet border-prophet/30 bg-prophet/10 inline-flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-prophet animate-pulse" />
               System 01 · Prophet
             </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.025em] text-zinc-50 leading-tight">
-              观众信号台
+            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-[-0.025em] text-zinc-50 leading-tight">
+              观众信号离子汇聚台
             </h2>
             <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-              实时监测多平台短剧讨论热度与情感极性，用可解释公式量化每一个爆款题材的势能。
+              6 大社媒原始情绪语料汇入离子反应堆实时归一化与交叉印证，凝炼高置信爆款题材。
             </p>
           </div>
 
-          {/* Mode Segmented Control */}
-          <div className="inline-flex self-start lg:self-auto p-1 rounded-xl bg-[#111216] border border-white/[0.08]">
+          <div className="inline-flex self-start lg:self-auto p-1 rounded-xl bg-[#101116] border border-white/[0.09]">
             {analysisModes.map((mode) => (
               <button
                 key={mode.id}
@@ -359,9 +377,9 @@ export default function ProphetSection() {
                     handleSearchAnalyze(mode.id)
                   }
                 }}
-                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                   activeMode === mode.id
-                    ? 'bg-zinc-100 text-zinc-950'
+                    ? 'bg-zinc-100 text-zinc-950 shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-100'
                 }`}
               >
@@ -371,8 +389,8 @@ export default function ProphetSection() {
           </div>
         </div>
 
-        {/* Search & Query Strip */}
-        <div className="studio-card p-4 sm:p-5 mb-6">
+        {/* Search Input Bar */}
+        <SpotlightCard accent="amber" className="p-4 sm:p-5 mb-6">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <svg
@@ -390,22 +408,22 @@ export default function ProphetSection() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearchAnalyze()}
                 placeholder="输入题材关键词，如：职场复仇、甜宠虐恋、重生逆袭..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#09090B] border border-white/[0.1] text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-prophet/60 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#08090C]/90 border border-white/[0.1] text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-prophet/60 transition-colors"
               />
             </div>
             <button
               type="button"
               onClick={() => handleSearchAnalyze()}
               disabled={!searchQuery.trim() || isAnalyzing}
-              className="px-5 py-2.5 rounded-lg bg-prophet text-zinc-950 font-medium text-sm hover:bg-prophet-light transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 flex-shrink-0"
+              className="px-5 py-2.5 rounded-lg bg-prophet text-zinc-950 font-semibold text-sm hover:bg-prophet-light transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 flex-shrink-0"
             >
               {isAnalyzing ? (
                 <>
                   <span className="w-3.5 h-3.5 border-2 border-zinc-950/30 border-t-zinc-950 rounded-full animate-spin" />
-                  分析中
+                  注入解析中
                 </>
               ) : (
-                '运行信号分析'
+                '注入信号分析'
               )}
             </button>
           </div>
@@ -415,7 +433,7 @@ export default function ProphetSection() {
               {apiError && <span className="text-arbiter">{apiError}</span>}
               {apiSentiment && (
                 <>
-                  <span className="text-zinc-500">情感极性分布</span>
+                  <span className="text-zinc-500">情感分布</span>
                   <span className="font-mono tabular-nums text-soul">
                     正面 {(apiSentiment.positive * 100).toFixed(1)}%
                   </span>
@@ -436,25 +454,20 @@ export default function ProphetSection() {
                       }}
                       className="ml-auto text-zinc-500 hover:text-zinc-200 transition-colors"
                     >
-                      恢复默认榜单
+                      恢复默认信号流
                     </button>
                   )}
                 </>
               )}
             </div>
           )}
-        </div>
+        </SpotlightCard>
 
-        {/* Optional Source Trace Panel */}
+        {/* Optional Source Trace */}
         {showSourcePanel && (apiHotTopics?.length > 0 || apiTrends?.length > 0) && (
-          <div className="studio-card p-5 mb-6 animate-fade-up">
+          <SpotlightCard accent="amber" className="p-5 mb-6 animate-fade-up">
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <span className="text-sm font-medium text-zinc-100">数据溯源分析</span>
-                <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded bg-white/[0.06] text-zinc-400">
-                  {apiHotTopics?.length || 0} 条来源
-                </span>
-              </div>
+              <span className="text-sm font-medium text-zinc-100">数据溯源分析</span>
               <button
                 type="button"
                 onClick={() => setShowSourcePanel(false)}
@@ -463,343 +476,476 @@ export default function ProphetSection() {
                 收起
               </button>
             </div>
-            <div className="grid lg:grid-cols-2 gap-5">
-              {apiHotTopics?.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs text-zinc-500 mb-2">原始热点来源</div>
-                  {apiHotTopics.slice(0, 5).map((topic, i) => {
-                    const url = topic.platform ? getPlatformSearchUrl(topic.platform, topic.topic) : null
-                    return (
-                      <div key={i} className="studio-subcard p-3 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-zinc-200 font-medium truncate">{topic.topic}</span>
-                            {url ? (
-                              <a
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[11px] text-prophet hover:underline flex-shrink-0"
-                              >
-                                {topic.platform} ↗
-                              </a>
-                            ) : (
-                              topic.platform && (
-                                <span className="text-[11px] text-zinc-500 flex-shrink-0">{topic.platform}</span>
-                              )
-                            )}
-                          </div>
-                          {topic.sample_content && (
-                            <p className="text-xs text-zinc-500 truncate mt-0.5">{topic.sample_content}</p>
-                          )}
-                        </div>
-                        <span className="text-xs font-mono tabular-nums text-prophet flex-shrink-0">
-                          {typeof topic.heat === 'number' ? topic.heat.toFixed(1) : topic.heat || '-'}
-                        </span>
-                      </div>
-                    )
-                  })}
+            <div className="grid lg:grid-cols-2 gap-4">
+              {apiHotTopics?.slice(0, 4).map((topic, i) => (
+                <div key={i} className="studio-subcard p-3 flex items-center justify-between gap-3">
+                  <span className="text-xs text-zinc-200 truncate">{topic.topic}</span>
+                  <span className="text-xs font-mono tabular-nums text-prophet">
+                    {typeof topic.heat === 'number' ? topic.heat.toFixed(1) : topic.heat || '-'}
+                  </span>
                 </div>
-              )}
-              {apiTrends?.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs text-zinc-500 mb-2">AI 趋势研判</div>
-                  {apiTrends.slice(0, 3).map((trend, i) => (
-                    <div key={i} className="studio-subcard p-3">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-xs font-medium text-zinc-200">{trend.title}</span>
-                        <span className="text-[11px] font-mono tabular-nums text-soul">
-                          {((trend.confidence || 0.8) * 100).toFixed(1)}%
-                        </span>
-                      </div>
-                      <p className="text-xs text-zinc-400 leading-relaxed">{trend.description}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
+              ))}
             </div>
-          </div>
+          </SpotlightCard>
         )}
 
-        {/* Main 2-Column Signal Desk */}
-        <div className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Platform Sampling + Selected Signal Detail */}
-          <div className="lg:col-span-4 space-y-5">
-            {/* Live Counter + Platform Matrix */}
-            <div className="studio-card p-5">
-              <div className="flex items-baseline justify-between pb-4 mb-4 border-b border-white/[0.06]">
-                <div>
-                  <div className="text-xs text-zinc-500 mb-1">累计采样记录</div>
-                  <div className="text-2xl font-mono font-semibold tabular-nums text-zinc-50">
-                    {count.toLocaleString()}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs text-zinc-500 mb-1">活跃渠道</div>
-                  <div className="text-sm font-mono tabular-nums text-prophet">
-                    {activePlatformCount} / {socialPlatforms.length}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                {socialPlatforms.map((p, i) => {
-                  const enabled = activePlatforms[i]
-                  return (
-                    <button
-                      key={p.name}
-                      type="button"
-                      onClick={() => togglePlatform(i)}
-                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg border text-left transition-colors ${
-                        enabled
-                          ? 'bg-[#17181E] border-white/[0.1] text-zinc-100'
-                          : 'bg-transparent border-white/[0.04] text-zinc-500 hover:border-white/[0.08]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                            enabled ? 'bg-soul' : 'bg-zinc-600'
-                          }`}
-                        />
-                        <span className="text-xs font-mono text-zinc-500 w-7">{p.code}</span>
-                        <span className="text-sm font-medium truncate">{p.name}</span>
-                      </div>
-                      <div className="flex items-center gap-3 font-mono text-xs tabular-nums flex-shrink-0">
-                        <span className="text-zinc-400">{p.data}</span>
-                        <span className={enabled ? 'text-soul' : 'text-zinc-600'}>{p.growth}</span>
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Selected Keyword Inspector */}
-            {selectedKw && (
-              <div className="studio-card p-5 space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
-                      Signal Inspector
-                    </div>
-                    <h3 className="text-lg font-semibold text-zinc-50">{selectedKw.text}</h3>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-mono font-semibold tabular-nums text-prophet">
-                      {typeof selectedKw.score === 'number' ? selectedKw.score.toFixed(1) : selectedKw.score}
-                    </div>
-                    <div className="text-[11px] text-zinc-500">热度分</div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="studio-subcard p-2.5">
-                    <div className="text-[11px] text-zinc-500">提及量</div>
-                    <div className="text-sm font-mono tabular-nums text-zinc-100 mt-0.5">{selectedKw.mentions}</div>
-                  </div>
-                  <div className="studio-subcard p-2.5">
-                    <div className="text-[11px] text-zinc-500">正向情感</div>
-                    <div className="text-sm font-mono tabular-nums text-soul mt-0.5">
-                      {typeof selectedKw.sentiment === 'number' ? `${selectedKw.sentiment.toFixed(1)}%` : selectedKw.sentiment}
-                    </div>
-                  </div>
-                  <div className="studio-subcard p-2.5">
-                    <div className="text-[11px] text-zinc-500">趋势</div>
-                    <div className="text-sm font-mono tabular-nums text-prophet mt-0.5">{selectedKw.trend}</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap text-xs text-zinc-400">
-                  <span className="text-zinc-500">溯源：</span>
-                  {selectedKw.sources.map((src, si) => {
-                    const url = getPlatformSearchUrl(src, selectedKw.text)
-                    return url ? (
-                      <a
-                        key={si}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2 py-0.5 rounded bg-white/[0.05] text-zinc-200 hover:text-prophet transition-colors"
-                      >
-                        {src} ↗
-                      </a>
-                    ) : (
-                      <span key={si} className="px-2 py-0.5 rounded bg-white/[0.04] text-zinc-400">
-                        {src}
-                      </span>
-                    )
-                  })}
-                </div>
-
-                {deepInsightNote && (
-                  <div className="p-3 rounded-lg bg-prophet/10 border border-prophet/20 text-xs text-zinc-200 leading-relaxed">
-                    {deepInsightNote}
-                  </div>
-                )}
-
-                <div className="flex gap-2.5 pt-1">
+        {/* ═══ MAIN ION CONVERGENCE REACTOR STAGE ═══ */}
+        <SpotlightCard accent="amber" className="p-4 sm:p-6 mb-6">
+          {/* Desktop 3-column Ion Flow Reactor */}
+          <div className="grid lg:grid-cols-[210px_1fr_320px] gap-5 lg:gap-0 items-center">
+            {/* Left: 6 Social Data Sources */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2 lg:gap-2.5 z-10">
+              {socialPlatforms.map((p, i) => {
+                const enabled = activePlatforms[i]
+                const isHovered = hoveredPlatform === i
+                return (
                   <button
+                    key={p.name}
                     type="button"
-                    onClick={(e) => handleDeepAnalysis(selectedKw, e)}
-                    disabled={!!analyzingKw}
-                    className="flex-1 py-2 rounded-lg bg-white/[0.06] border border-white/[0.1] text-xs font-medium text-zinc-100 hover:bg-white/[0.1] transition-colors disabled:opacity-40"
-                  >
-                    {analyzingKw === selectedKw.text ? '正在深度拆解…' : '深度分析'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => handleAddToPlan(selectedKw, e)}
-                    className={`flex-1 py-2 rounded-lg text-xs font-medium transition-colors border ${
-                      addedKws.has(selectedKw.text)
-                        ? 'bg-soul/15 border-soul/35 text-soul'
-                        : 'bg-zinc-100 border-zinc-100 text-zinc-950 hover:bg-white'
+                    onClick={() => togglePlatform(i)}
+                    onMouseEnter={() => setHoveredPlatform(i)}
+                    onMouseLeave={() => setHoveredPlatform(null)}
+                    className={`group flex items-center justify-between px-3 py-2.5 rounded-xl border text-left transition-all ${
+                      enabled
+                        ? isHovered
+                          ? 'bg-prophet/15 border-prophet/45 text-zinc-50'
+                          : 'bg-[#12141B] border-white/[0.1] text-zinc-100 hover:border-prophet/35'
+                        : 'bg-[#0B0C10] border-white/[0.04] text-zinc-500 opacity-55 hover:opacity-80'
                     }`}
                   >
-                    {addedKws.has(selectedKw.text) ? '已加入选题方案' : '加入选题方案'}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full flex-shrink-0 transition-shadow ${
+                          enabled ? 'bg-prophet shadow-[0_0_8px_#E5A93C]' : 'bg-zinc-600'
+                        }`}
+                      />
+                      <span className="text-[11px] font-mono text-zinc-500 w-7">{p.code}</span>
+                      <span className="text-xs font-medium truncate">{p.name}</span>
+                    </div>
+                    <span className="text-[11px] font-mono tabular-nums text-soul flex-shrink-0">
+                      {p.growth}
+                    </span>
                   </button>
+                )
+              })}
+            </div>
+
+            {/* Center: Ion Particle Beam + Orbital Core Reactor */}
+            <div className="relative h-[240px] lg:h-[420px] flex items-center justify-center">
+              <svg
+                className="absolute inset-0 w-full h-full pointer-events-none"
+                viewBox="0 0 600 420"
+                preserveAspectRatio="xMidYMid meet"
+              >
+                <defs>
+                  <linearGradient id="ionAmberBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#E5A93C" stopOpacity="0.08" />
+                    <stop offset="50%" stopColor="#F3C978" stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#E5A93C" stopOpacity="0.15" />
+                  </linearGradient>
+                  <radialGradient id="ionCoreHalo">
+                    <stop offset="0%" stopColor="#FFF7E6" stopOpacity="0.95" />
+                    <stop offset="35%" stopColor="#E5A93C" stopOpacity="0.4" />
+                    <stop offset="100%" stopColor="#E5A93C" stopOpacity="0" />
+                  </radialGradient>
+                  <filter id="ionSoftGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                {/* Desktop input ion beams */}
+                <g className="hidden lg:block">
+                  {ionPaths.inputs.map((p, i) =>
+                    activePlatforms[i] ? (
+                      <g key={`in-${i}`} opacity={hoveredPlatform === null || hoveredPlatform === i ? 1 : 0.25}>
+                        <path
+                          d={p.d}
+                          fill="none"
+                          stroke="#E5A93C"
+                          strokeWidth={hoveredPlatform === i ? '1.8' : '1'}
+                          opacity={hoveredPlatform === i ? '0.45' : '0.18'}
+                        />
+                        <path
+                          d={p.d}
+                          fill="none"
+                          stroke="url(#ionAmberBeam)"
+                          strokeWidth={hoveredPlatform === i ? '2' : '1.2'}
+                          strokeDasharray="6 8"
+                          opacity={hoveredPlatform === i ? '0.9' : '0.55'}
+                        >
+                          <animate
+                            attributeName="stroke-dashoffset"
+                            from="28"
+                            to="0"
+                            dur={`${1.6 + i * 0.14}s`}
+                            repeatCount="indefinite"
+                          />
+                        </path>
+                        <circle r={hoveredPlatform === i ? '4' : '2.8'} fill="#F3C978" filter="url(#ionSoftGlow)">
+                          <animateMotion dur={`${2.1 + i * 0.18}s`} repeatCount="indefinite" path={p.d} />
+                        </circle>
+                        <circle r="1.6" fill="#FFFFFF" opacity="0.85">
+                          <animateMotion dur={`${2.1 + i * 0.18}s`} begin="0.9s" repeatCount="indefinite" path={p.d} />
+                        </circle>
+                      </g>
+                    ) : null
+                  )}
+
+                  {/* Desktop output ion beams */}
+                  {ionPaths.outputs.map((p, i) => {
+                    const kw = displayKeywords[i]
+                    const active = hoveredKw === i || selectedKwIndex === i
+                    return (
+                      <g key={`out-${i}`} opacity={hoveredKw === null || active ? 1 : 0.28}>
+                        <path
+                          d={p.d}
+                          fill="none"
+                          stroke={kw?.hot ? '#E5A93C' : '#A1A1AA'}
+                          strokeWidth={active ? '2' : '1'}
+                          opacity={active ? '0.55' : '0.18'}
+                        />
+                        <path
+                          d={p.d}
+                          fill="none"
+                          stroke="url(#ionAmberBeam)"
+                          strokeWidth={active ? '2.2' : '1.2'}
+                          strokeDasharray="5 7"
+                          opacity={active ? '0.95' : '0.5'}
+                        >
+                          <animate
+                            attributeName="stroke-dashoffset"
+                            from="24"
+                            to="0"
+                            dur={`${1.4 + i * 0.12}s`}
+                            repeatCount="indefinite"
+                          />
+                        </path>
+                        <circle r={active ? '4.2' : '2.6'} fill={kw?.hot ? '#E5A93C' : '#E4E4E7'} filter="url(#ionSoftGlow)">
+                          <animateMotion dur={`${1.8 + i * 0.14}s`} repeatCount="indefinite" path={p.d} />
+                        </circle>
+                      </g>
+                    )
+                  })}
+                </g>
+
+                {/* Central Precision Ion Core */}
+                <g transform="translate(300, 210)">
+                  {/* Expanding resonance pulses */}
+                  {[0, 1, 2].map((rIdx) => (
+                    <circle
+                      key={`ring-${rIdx}`}
+                      cx="0"
+                      cy="0"
+                      r="46"
+                      fill="none"
+                      stroke="#E5A93C"
+                      strokeWidth="0.9"
+                      opacity="0.3"
+                    >
+                      <animate
+                        attributeName="r"
+                        from="48"
+                        to="136"
+                        dur="4.2s"
+                        begin={`${rIdx * 1.4}s`}
+                        repeatCount="indefinite"
+                      />
+                      <animate
+                        attributeName="opacity"
+                        from="0.38"
+                        to="0"
+                        dur="4.2s"
+                        begin={`${rIdx * 1.4}s`}
+                        repeatCount="indefinite"
+                      />
+                    </circle>
+                  ))}
+
+                  {/* Precision concentric orbital rings (SVG native rotate around 0,0) */}
+                  <g>
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from="0 0 0"
+                      to="360 0 0"
+                      dur="26s"
+                      repeatCount="indefinite"
+                    />
+                    <circle r="112" fill="none" stroke="rgba(229,169,60,0.32)" strokeWidth="0.9" strokeDasharray="3 9" />
+                    <circle cx="112" cy="0" r="3" fill="#E5A93C" filter="url(#ionSoftGlow)" />
+                    <circle cx="-112" cy="0" r="2" fill="#F4F4F5" opacity="0.75" />
+                  </g>
+                  <g>
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from="360 0 0"
+                      to="0 0 0"
+                      dur="19s"
+                      repeatCount="indefinite"
+                    />
+                    <circle r="86" fill="none" stroke="rgba(244,244,245,0.22)" strokeWidth="0.9" strokeDasharray="16 10" />
+                    <circle cx="0" cy="-86" r="2.5" fill="#34D399" filter="url(#ionSoftGlow)" />
+                    <circle cx="0" cy="86" r="2" fill="#E5A93C" opacity="0.7" />
+                  </g>
+                  <g>
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from="0 0 0"
+                      to="360 0 0"
+                      dur="13s"
+                      repeatCount="indefinite"
+                    />
+                    <circle r="64" fill="none" stroke="rgba(229,169,60,0.48)" strokeWidth="1" strokeDasharray="2 6" />
+                  </g>
+
+                  {/* Core glow */}
+                  <circle r="56" fill="url(#ionCoreHalo)">
+                    <animate attributeName="r" values="52;60;52" dur="3.4s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.82;1;0.82" dur="3.4s" repeatCount="indefinite" />
+                  </circle>
+                  <circle r="46" fill="#0B0C10" fillOpacity="0.84" stroke="rgba(229,169,60,0.42)" strokeWidth="1" />
+                </g>
+              </svg>
+
+              {/* Center Live Counter Overlay */}
+              <div className="relative z-10 text-center pointer-events-none select-none">
+                <div className="text-[10px] font-mono tracking-[0.2em] text-prophet/85 uppercase mb-1">
+                  ION CORE
+                </div>
+                <div
+                  className="text-2xl sm:text-3xl font-mono font-semibold tabular-nums text-zinc-50"
+                  style={{ textShadow: '0 0 24px rgba(229,169,60,0.35)' }}
+                >
+                  {count.toLocaleString()}
+                </div>
+                <div className="text-[10px] font-mono text-zinc-400 mt-1">
+                  {activePlatformCount}/{socialPlatforms.length} 渠道同步中
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          {/* Right Column: Clean Editorial Signal Ranking Table */}
-          <div className="lg:col-span-8 space-y-5">
-            <div className="studio-card overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between text-xs text-zinc-500">
-                <span>题材信号排行 · {analysisModes.find((m) => m.id === activeMode)?.label}</span>
-                <span className="font-mono tabular-nums">
-                  {currentKeywords.length} 项 · 已选 {addedKws.size}
-                </span>
-              </div>
-
-              <div className="divide-y divide-white/[0.05]">
-                {currentKeywords.map((kw, i) => {
-                  const isSelected = selectedKwIndex === i
-                  const isAdded = addedKws.has(kw.text)
-                  return (
-                    <button
-                      key={`${activeMode}-${kw.text}-${i}`}
-                      type="button"
-                      onClick={() => {
-                        setSelectedKwIndex(i)
-                        setDeepInsightNote(null)
-                      }}
-                      className={`w-full px-4 sm:px-5 py-3.5 flex items-center gap-3 sm:gap-4 text-left transition-colors ${
-                        isSelected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.025]'
-                      }`}
-                    >
-                      <span
-                        className={`w-6 text-xs font-mono tabular-nums flex-shrink-0 ${
-                          i < 3 ? 'text-prophet font-semibold' : 'text-zinc-500'
-                        }`}
-                      >
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-zinc-100 truncate">{kw.text}</span>
-                          {kw.hot && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-prophet/15 text-prophet flex-shrink-0">
-                              TOP
-                            </span>
-                          )}
-                          {isAdded && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-soul/15 text-soul flex-shrink-0">
-                              已选
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1.5 h-1 w-full max-w-[220px] rounded-full bg-white/[0.06] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-prophet transition-all duration-500"
-                            style={{ width: `${Math.min(100, kw.score)}%`, opacity: i < 3 ? 0.95 : 0.55 }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="hidden sm:block text-right w-20 flex-shrink-0">
-                        <div className="text-xs font-mono tabular-nums text-zinc-300">{kw.mentions}</div>
-                        <div className="text-[10px] text-zinc-500">提及量</div>
-                      </div>
-
-                      <div className="text-right w-20 flex-shrink-0">
-                        <div
-                          className={`text-xs font-mono tabular-nums ${
-                            String(kw.trend).includes('+') ? 'text-soul' : 'text-zinc-300'
+            {/* Right: Top 6 Ion-Extracted Topic Cards */}
+            <div className="space-y-2.5 z-10">
+              {displayKeywords.map((kw, i) => {
+                const isSelected = selectedKwIndex === i
+                const isAdded = addedKws.has(kw.text)
+                return (
+                  <motion.button
+                    key={`${activeMode}-${kw.text}-${i}`}
+                    type="button"
+                    whileHover={{ x: 3 }}
+                    transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                    onClick={() => {
+                      setSelectedKwIndex(i)
+                      setDeepInsightNote(null)
+                    }}
+                    onMouseEnter={() => setHoveredKw(i)}
+                    onMouseLeave={() => setHoveredKw(null)}
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-left transition-all ${
+                      isSelected
+                        ? 'bg-prophet/14 border-prophet/50 shadow-[0_0_24px_-8px_rgba(229,169,60,0.38)]'
+                        : 'bg-[#12141B]/95 border-white/[0.08] hover:border-white/[0.18]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`text-[11px] font-mono tabular-nums ${
+                            i < 3 ? 'text-prophet font-semibold' : 'text-zinc-500'
                           }`}
                         >
-                          {kw.trend}
-                        </div>
-                        <div className="text-[10px] text-zinc-500">趋势</div>
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-xs sm:text-sm font-medium text-zinc-100 truncate">
+                          {kw.text}
+                        </span>
+                        {isAdded && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-soul/15 text-soul">
+                            已选
+                          </span>
+                        )}
                       </div>
-
-                      <div className="text-right w-14 flex-shrink-0">
-                        <div className="text-sm font-mono font-semibold tabular-nums text-zinc-50">
+                      <div className="flex items-center gap-2.5 font-mono tabular-nums flex-shrink-0">
+                        <span className="text-[11px] text-soul hidden sm:inline">{kw.trend}</span>
+                        <span className="text-xs font-semibold text-prophet">
                           {typeof kw.score === 'number' ? kw.score.toFixed(1) : kw.score}
-                        </div>
-                        <div className="text-[10px] text-zinc-500">热度分</div>
+                        </span>
                       </div>
-                    </button>
+                    </div>
+                    <div className="mt-1.5 h-1 rounded-full bg-white/[0.06] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-prophet/60 to-prophet transition-all duration-500"
+                        style={{ width: `${Math.min(100, kw.score)}%` }}
+                      />
+                    </div>
+                  </motion.button>
+                )
+              })}
+            </div>
+          </div>
+        </SpotlightCard>
+
+        {/* Bottom 2-Column: Signal Inspector + Prophet Insight & Formula */}
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {selectedKw && (
+            <SpotlightCard accent="amber" lift className="lg:col-span-5 p-5 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mb-1">
+                    Signal Inspector
+                  </div>
+                  <h3 className="text-lg font-semibold text-zinc-50">{selectedKw.text}</h3>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-mono font-semibold tabular-nums text-prophet">
+                    {typeof selectedKw.score === 'number' ? selectedKw.score.toFixed(1) : selectedKw.score}
+                  </div>
+                  <div className="text-[11px] text-zinc-500">综合热度分</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="studio-subcard p-2.5">
+                  <div className="text-[11px] text-zinc-500">提及量</div>
+                  <div className="text-sm font-mono tabular-nums text-zinc-100 mt-0.5">{selectedKw.mentions}</div>
+                </div>
+                <div className="studio-subcard p-2.5">
+                  <div className="text-[11px] text-zinc-500">正向情感</div>
+                  <div className="text-sm font-mono tabular-nums text-soul mt-0.5">
+                    {typeof selectedKw.sentiment === 'number' ? `${selectedKw.sentiment.toFixed(1)}%` : selectedKw.sentiment}
+                  </div>
+                </div>
+                <div className="studio-subcard p-2.5">
+                  <div className="text-[11px] text-zinc-500">趋势</div>
+                  <div className="text-sm font-mono tabular-nums text-prophet mt-0.5">{selectedKw.trend}</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap text-xs text-zinc-400">
+                <span className="text-zinc-500">溯源：</span>
+                {selectedKw.sources.map((src, si) => {
+                  const url = getPlatformSearchUrl(src, selectedKw.text)
+                  return url ? (
+                    <a
+                      key={si}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 rounded bg-white/[0.06] text-zinc-200 hover:text-prophet transition-colors"
+                    >
+                      {src} ↗
+                    </a>
+                  ) : (
+                    <span key={si} className="px-2 py-0.5 rounded bg-white/[0.04] text-zinc-400">
+                      {src}
+                    </span>
                   )
                 })}
               </div>
-            </div>
 
-            {/* Prophet Editorial Insight + Collapsible Formula */}
-            <div className="studio-card p-5 space-y-4">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-soul" />
-                    <span className="font-mono uppercase tracking-wider text-zinc-400">
-                      Prophet Insight · {analysisModes.find((m) => m.id === activeMode)?.label}
-                    </span>
-                  </div>
-                  <p className="text-sm text-zinc-300 leading-relaxed">
-                    {insightsByMode[activeMode].text
-                      .split(insightsByMode[activeMode].highlight)
-                      .map((part, idx, arr) => (
-                        <React.Fragment key={idx}>
-                          {part}
-                          {idx < arr.length - 1 && (
-                            <span className="text-prophet font-medium">{insightsByMode[activeMode].highlight}</span>
-                          )}
-                        </React.Fragment>
-                      ))}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowFormulas((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg border border-white/[0.1] text-xs text-zinc-400 hover:text-zinc-100 hover:border-white/[0.2] transition-colors flex-shrink-0"
-                >
-                  {showFormulas ? '隐藏公式' : '查看计算公式'}
-                </button>
-              </div>
-
-              {showFormulas && (
-                <div className="pt-4 border-t border-white/[0.06] space-y-4 animate-fade-up">
-                  <div className="studio-subcard p-3.5 font-mono text-xs text-zinc-300 space-y-1.5">
-                    <div className="text-prophet">
-                      S_heat = 0.40·N(mentions) + 0.25·N(growth) + 0.20·N(sentiment) + 0.15·N(platforms)
-                    </div>
-                    <div className="text-zinc-500 text-[11px]">
-                      N(x) = min(x / x_max, 1) × 100 · mentions_max=50,000 · growth_max=200% · platforms_max=6
-                    </div>
-                  </div>
-                  {currentKeywords[0] && (
-                    <div className="text-xs text-zinc-400 font-mono tabular-nums">
-                      当前榜首「{currentKeywords[0].text}」实时计算结果：
-                      <span className="text-prophet font-semibold ml-1">{currentKeywords[0].score}</span>
-                    </div>
-                  )}
+              {deepInsightNote && (
+                <div className="p-3 rounded-lg bg-prophet/12 border border-prophet/25 text-xs text-zinc-200 leading-relaxed animate-fade-up">
+                  {deepInsightNote}
                 </div>
               )}
+
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={(e) => handleDeepAnalysis(selectedKw, e)}
+                  disabled={!!analyzingKw}
+                  className="flex-1 py-2 rounded-lg bg-white/[0.06] border border-white/[0.1] text-xs font-medium text-zinc-100 hover:bg-white/[0.1] transition-colors disabled:opacity-40"
+                >
+                  {analyzingKw === selectedKw.text ? '正在深度拆解…' : '深度分析'}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => handleAddToPlan(selectedKw, e)}
+                  className={`flex-1 py-2 rounded-lg text-xs font-medium transition-colors border ${
+                    addedKws.has(selectedKw.text)
+                      ? 'bg-soul/15 border-soul/35 text-soul'
+                      : 'bg-zinc-100 border-zinc-100 text-zinc-950 hover:bg-white'
+                  }`}
+                >
+                  {addedKws.has(selectedKw.text) ? '已加入选题方案' : '加入选题方案'}
+                </button>
+              </div>
+            </SpotlightCard>
+          )}
+
+          <SpotlightCard accent="amber" lift className="lg:col-span-7 p-5 space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-soul animate-pulse" />
+                  <span className="font-mono uppercase tracking-wider text-zinc-400">
+                    Prophet Insight · {analysisModes.find((m) => m.id === activeMode)?.label}
+                  </span>
+                </div>
+                <p className="text-sm text-zinc-200 leading-relaxed">
+                  {insightsByMode[activeMode].text
+                    .split(insightsByMode[activeMode].highlight)
+                    .map((part, idx, arr) => (
+                      <React.Fragment key={idx}>
+                        {part}
+                        {idx < arr.length - 1 && (
+                          <span className="text-prophet font-medium">{insightsByMode[activeMode].highlight}</span>
+                        )}
+                      </React.Fragment>
+                    ))}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowFormulas((v) => !v)}
+                className="px-3 py-1.5 rounded-lg border border-white/[0.1] text-xs text-zinc-300 hover:text-zinc-50 hover:border-prophet/40 transition-colors flex-shrink-0"
+              >
+                {showFormulas ? '隐藏公式' : '查看计算公式'}
+              </button>
             </div>
-          </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              {[
+                { label: '活跃平台', value: `${activePlatformCount} 个`, tone: 'text-prophet' },
+                { label: '候选信号', value: `${currentKeywords.length} 项`, tone: 'text-zinc-100' },
+                { label: '语料吞吐', value: `${(count / 1_000_000).toFixed(2)}M`, tone: 'text-soul' },
+                { label: '已选入方案', value: `${addedKws.size} 项`, tone: 'text-zinc-100' },
+              ].map((stat) => (
+                <div key={stat.label} className="studio-subcard p-3">
+                  <div className="text-[11px] text-zinc-500">{stat.label}</div>
+                  <div className={`text-base font-mono font-semibold tabular-nums mt-0.5 ${stat.tone}`}>
+                    {stat.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {showFormulas && (
+              <div className="pt-4 border-t border-white/[0.06] space-y-3 animate-fade-up">
+                <div className="studio-subcard p-3.5 font-mono text-xs text-zinc-300 space-y-1.5">
+                  <div className="text-prophet">
+                    S_heat = 0.40·N(mentions) + 0.25·N(growth) + 0.20·N(sentiment) + 0.15·N(platforms)
+                  </div>
+                  <div className="text-zinc-500 text-[11px]">
+                    N(x) = min(x / x_max, 1) × 100 · mentions_max=50,000 · growth_max=200% · platforms_max=6
+                  </div>
+                </div>
+                {currentKeywords[0] && (
+                  <div className="text-xs text-zinc-400 font-mono tabular-nums">
+                    当前榜首「{currentKeywords[0].text}」实时计算分值：
+                    <span className="text-prophet font-semibold ml-1">{currentKeywords[0].score}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </SpotlightCard>
         </div>
       </div>
     </section>

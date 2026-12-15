@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { soulApi } from '../services/api'
+import SpotlightCard from './SpotlightCard'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
 
@@ -683,8 +685,13 @@ export default function SoulSection() {
   ).toFixed(0)
 
   return (
-    <section id="soul" className="py-20 sm:py-24 bg-[#09090B]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <section id="soul" className="relative py-20 sm:py-24 bg-[#08090C] overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-24 right-1/4 w-[620px] h-[340px] rounded-full opacity-35 blur-[120px]"
+        style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.12) 0%, transparent 70%)' }}
+      />
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
           <div className="space-y-3 max-w-2xl">
@@ -784,19 +791,55 @@ export default function SoulSection() {
 
         {/* Main 2-Column Character Studio */}
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Character Dossier Card */}
-          <div className="lg:col-span-5 studio-card p-6 space-y-5">
-            <div className="flex items-start gap-4">
-              <div
-                className="w-16 h-16 rounded-xl flex items-center justify-center text-xl font-semibold flex-shrink-0 border"
-                style={{
-                  backgroundColor: `${currentChar.color}14`,
-                  borderColor: `${currentChar.color}38`,
-                  color: currentChar.color,
-                }}
+          {/* Left: Character Dossier Spotlight Card */}
+          <SpotlightCard accent="sage" lift className="lg:col-span-5 p-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentChar.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-5"
               >
-                {currentChar.code || currentChar.name.slice(0, 1)}
-              </div>
+                <div className="flex items-start gap-4">
+                  <div className="relative flex-shrink-0">
+                    {/* Subtle concentric orbital voice ring around character emblem */}
+                    <svg className="absolute -inset-2 w-20 h-20 pointer-events-none" viewBox="0 0 80 80">
+                      <g>
+                        <animateTransform
+                          attributeName="transform"
+                          type="rotate"
+                          from="0 40 40"
+                          to="360 40 40"
+                          dur="20s"
+                          repeatCount="indefinite"
+                        />
+                        <circle
+                          cx="40"
+                          cy="40"
+                          r="36"
+                          fill="none"
+                          stroke={currentChar.color}
+                          strokeWidth="1"
+                          strokeDasharray="4 6"
+                          opacity={isPlaying ? '0.8' : '0.32'}
+                        />
+                        <circle cx="76" cy="40" r="2" fill={currentChar.color} opacity={isPlaying ? '0.95' : '0.5'} />
+                      </g>
+                    </svg>
+                    <div
+                      className="relative w-16 h-16 rounded-xl flex items-center justify-center text-xl font-semibold border"
+                      style={{
+                        backgroundColor: `${currentChar.color}16`,
+                        borderColor: `${currentChar.color}42`,
+                        color: currentChar.color,
+                        boxShadow: isPlaying ? `0 0 28px -4px ${currentChar.color}66` : 'none',
+                      }}
+                    >
+                      {currentChar.code || currentChar.name.slice(0, 1)}
+                    </div>
+                  </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -885,10 +928,12 @@ export default function SoulSection() {
                 </button>
               )}
             </div>
-          </div>
+              </motion.div>
+            </AnimatePresence>
+          </SpotlightCard>
 
           {/* Right: Structured Capability Inspector */}
-          <div className="lg:col-span-7 studio-card overflow-hidden">
+          <SpotlightCard accent="sage" className="lg:col-span-7">
             <div className="flex border-b border-white/[0.08] px-4 sm:px-6 overflow-x-auto">
               {panelTabs.map((tab) => (
                 <button
@@ -1071,7 +1116,7 @@ export default function SoulSection() {
                 </div>
               )}
             </div>
-          </div>
+          </SpotlightCard>
         </div>
       </div>
 

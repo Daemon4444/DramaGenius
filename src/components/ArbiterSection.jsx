@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { arbiterApi } from '../services/api'
+import SpotlightCard from './SpotlightCard'
 
 const USE_REAL_API = import.meta.env.VITE_USE_REAL_API === 'true'
 
@@ -217,8 +219,13 @@ export default function ArbiterSection() {
   }, [])
 
   return (
-    <section id="arbiter" className="py-20 sm:py-24 bg-[#09090B]">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+    <section id="arbiter" className="relative py-20 sm:py-24 bg-[#08090C] overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-24 left-1/3 w-[640px] h-[340px] rounded-full opacity-35 blur-[120px]"
+        style={{ background: 'radial-gradient(circle, rgba(244,63,94,0.12) 0%, transparent 70%)' }}
+      />
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
           <div className="space-y-3 max-w-2xl">
@@ -298,32 +305,34 @@ export default function ArbiterSection() {
 
         {/* Episode Meta Strip */}
         {!customScenario && currentEp && (
-          <div className="studio-card px-5 py-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-arbiter/15 text-arbiter">{currentEp.label}</span>
-                <h3 className="text-base font-semibold text-zinc-100">{currentEp.title}</h3>
+          <SpotlightCard accent="coral" className="px-5 py-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-arbiter/15 text-arbiter">{currentEp.label}</span>
+                  <h3 className="text-base font-semibold text-zinc-100">{currentEp.title}</h3>
+                </div>
+                <p className="text-xs text-zinc-400">{currentEp.description}</p>
               </div>
-              <p className="text-xs text-zinc-400">{currentEp.description}</p>
+              <div className="flex items-center gap-6 font-mono tabular-nums flex-shrink-0">
+                <div>
+                  <div className="text-sm font-semibold text-zinc-100">{currentEp.viewership}</div>
+                  <div className="text-[11px] text-zinc-500">预估曝光</div>
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-soul">{currentEp.engagement}%</div>
+                  <div className="text-[11px] text-zinc-500">节点互动率</div>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-6 font-mono tabular-nums flex-shrink-0">
-              <div>
-                <div className="text-sm font-semibold text-zinc-100">{currentEp.viewership}</div>
-                <div className="text-[11px] text-zinc-500">预估曝光</div>
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-soul">{currentEp.engagement}%</div>
-                <div className="text-[11px] text-zinc-500">节点互动率</div>
-              </div>
-            </div>
-          </div>
+          </SpotlightCard>
         )}
 
         {/* Main 2-Column Decision Area */}
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* Left: Voting + Narrative Stream */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="studio-card p-5 sm:p-6">
+            <SpotlightCard accent="coral" className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3 mb-5">
                 <h3 className="text-base sm:text-lg font-semibold text-zinc-50">{currentData.question}</h3>
                 {showResult && (
@@ -363,9 +372,11 @@ export default function ArbiterSection() {
                         }`}
                       >
                         {showResult && (
-                          <div
-                            className="absolute inset-y-0 left-0 bg-arbiter/10 transition-all duration-500"
-                            style={{ width: `${votePercent}%` }}
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${votePercent}%` }}
+                            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                            className="absolute inset-y-0 left-0 bg-gradient-to-r from-arbiter/22 via-arbiter/10 to-transparent"
                           />
                         )}
                         <div className="relative z-10 flex items-center justify-between gap-4">
@@ -424,11 +435,11 @@ export default function ArbiterSection() {
                   )
                 })}
               </div>
-            </div>
+            </SpotlightCard>
 
             {/* AI Narrative Stream Panel */}
             {showResult && selectedOption && (
-              <div className="studio-card p-5 sm:p-6 animate-fade-up">
+              <SpotlightCard accent="coral" className="p-5 sm:p-6 animate-fade-up">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2.5">
                     <span className="text-sm font-semibold text-zinc-100">AI 剧情分支推演</span>
@@ -484,13 +495,13 @@ export default function ArbiterSection() {
                     重新推演该分支
                   </button>
                 )}
-              </div>
+              </SpotlightCard>
             )}
           </div>
 
           {/* Right: 3-Way Comparison + Arbiter Recommendation + Path */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="studio-card p-5 space-y-4">
+            <SpotlightCard accent="coral" lift className="p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-zinc-100">三路分支指标对比</span>
                 <span className="text-[11px] font-mono text-zinc-500">点击卡片即可投票</span>
@@ -520,9 +531,9 @@ export default function ArbiterSection() {
                   )
                 })}
               </div>
-            </div>
+            </SpotlightCard>
 
-            <div className="studio-card p-5 space-y-2">
+            <SpotlightCard accent="coral" lift className="p-5 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono uppercase tracking-wider text-arbiter">Arbiter 发行建议</span>
                 <span className="text-[11px] font-mono tabular-nums text-zinc-500">{totalVotes} 票样本</span>
@@ -534,10 +545,10 @@ export default function ArbiterSection() {
                   ? '该分支适合设为付费解锁线，有助于抬升单集 ARPU。'
                   : '建议保留为主线推进方向，同时将高悬念选项设为付费隐藏支线。'}
               </p>
-            </div>
+            </SpotlightCard>
 
             {decisionPath.length > 0 && (
-              <div className="studio-card p-5 space-y-3 animate-fade-up">
+              <SpotlightCard accent="coral" className="p-5 space-y-3 animate-fade-up">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-zinc-100">已选决策路径</span>
                   <button
@@ -557,7 +568,7 @@ export default function ArbiterSection() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </SpotlightCard>
             )}
           </div>
         </div>
