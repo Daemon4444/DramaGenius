@@ -173,7 +173,7 @@ export default function CinematicHero() {
               transition={{ type: 'spring', stiffness: 70, damping: 24 }}
             >
               <motion.img
-                src="/assets/hero-studio.jpg"
+                src="/assets/hero-studio.jpg?v=20261218"
                 alt="DramaGenius 短剧故事开发室全景"
                 className="w-full h-full object-cover object-center select-none"
                 initial={false}
